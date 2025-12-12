@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  mysql-db:
+    image: mariadb:10.11
+    #image: mysql:8.0.33-oracle
+    container_name: mysql-container
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_USER: root
+      MARIADB_DATABASE: userappdb
+      #MARIADB_DATABASE: ecom-microservices
+      #MARIADB_PASSWORD: root
+      #MYSQL_INITDB_SKIP_TZINFO: 1
+    ports:
+      - "3307:3306"
+    networks:
+      - app-network
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-uroot", "-proot"]
+      interval: 5s
+      retries: 10
+
+#  adminer:
+#    image: adminer
+#    container_name: adminer-ui
+#    restart: unless-stopped
+#    environment:
+#      ADMINER_DEFAULT_SERVER: mysql-db
+#      ADMINER_DEFAULT_USER: root
+#      ADMINER_DEFAULT_PASSWORD: root
+#    networks:
+#      - app-network
+#    ports:
+#      - "8085:8080"
+#    depends_on:
+#      - mysql-db
+      
+  phpmyadmin:
+    container_name: phpmyadmin_container
+    image: phpmyadmin/phpmyadmin
+    environment:
+      PMA_HOST: mysql-db
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8484:80"
+    networks:
+      - app-network
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  tmpdb:

@@ -1,0 +1,15 @@
+# Ignore macOS metadata
+.DS_Store
+
+# Ignore Maven build output
+target/
+
+# Ignore logs
+*.log
+
+# Ignore IDE files
+.idea/
+.vscode/
+
+# Optional: ignore Git folder if not needed inside Docker
+.git/
